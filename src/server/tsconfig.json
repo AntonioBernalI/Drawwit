@@ -1,9 +1,11 @@
-// TypeScript config for all server code.
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
+    "composite": true,
+    "module": "ESNext",
     "types": ["node"],
-    "customConditions": ["server"]
+    "esModuleInterop": true
   },
-  "references": [{"path": "../shared/"}]
+  "include": ["**/*.ts"],
+  "exclude": ["vite.config.ts"]
 }

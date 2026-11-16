@@ -1,9 +1,14 @@
-#!/usr/bin/env -S node --experimental-strip-types --no-warnings=ExperimentalWarning
-import {createServer, getServerPort} from '@devvit/web/server'
-import {onReq} from './server.ts'
+import express from "express";
+import { createServer, getServerPort } from "@devvit/web/server";
+import internalRouter from "./internal";
+const app = express();
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+app.use(express.text());
 
-const server = createServer(onReq)
-const port: number = getServerPort()
+app.use("/internal",internalRouter);
 
-server.on('error', err => console.error(`server error; ${err.stack}`))
-server.listen(port, () => console.log(`http://localhost:${port}`))
+const server = createServer(app);
+server.on("error", (err) => console.error(`server error; ${err.stack}`));
+server.listen(getServerPort());
+

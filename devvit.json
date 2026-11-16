@@ -2,33 +2,27 @@
   "$schema": "https://developers.reddit.com/schema/config-file.v1.json",
   "name": "drawwit-testing",
   "post": {
+    "dir": "dist/client",
     "entrypoints": {
-      "default": {
-        "entry": "splash.html"
-      },
-      "game": {
-        "entry": "game.html"
-      }
+      "default": { "entry": "splash.html" },
+      "game": { "entry": "game.html" }
     }
   },
-  "server": {},
-  "menu": {
-    "items": [
-      {
-        "label": "[drawwit-testing] New Post",
-        "description": "Create a new drawwit-testing post.",
-        "location": "subreddit",
-        "endpoint": "/internal/on/menu/new-post"
-      }
-    ]
-  },
-  "triggers": {
-    "onAppInstall": "/internal/on/app/install"
-  },
-  "scripts": {
-    "dev": "npm run watch"
+  "server": {
+    "entry": "index.cjs"
   },
   "dev": {
     "subreddit": "drawwit_testing_dev"
+  },
+  "menu": {
+    "items": [
+      {
+        "label": "Test Button",
+        "description": "Only visible to moderators",
+        "forUserType": "moderator",
+        "location": "subreddit",
+        "endpoint": "/internal/menu/test-button"
+      }
+    ]
   }
 }
