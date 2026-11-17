@@ -5,7 +5,7 @@
     "dir": "dist/client",
     "entrypoints": {
       "default": { "entry": "splash.html" },
-      "game": { "entry": "game.html" }
+      "game": { "entry": "gamepage.html" }
     }
   },
   "server": {
@@ -22,6 +22,13 @@
         "forUserType": "moderator",
         "location": "subreddit",
         "endpoint": "/internal/menu/test-button"
+      },
+      {
+        "label": "Create daily game",
+        "description": "daily game",
+        "forUserType": "moderator",
+        "location": "subreddit",
+        "endpoint": "/internal/menu/create-game-button"
       }
     ]
   }

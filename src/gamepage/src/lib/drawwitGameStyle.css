@@ -1,0 +1,731 @@
+/* ============================================================
+   drawwitGameStyle.css
+   Drawwit – game view  |  HyperCard / Mac OS 8 aesthetic
+   No scroll, no breakpoints with px, scales via vw/dvh/min()
+   ============================================================ */
+
+/* ── Font ─────────────────────────────────────────────────── */
+@font-face {
+  font-family: 'ChicagoKare';
+  src: url('../assets/ChicagoKare-Regular.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+}
+
+/* ── Reset (scoped to game) ───────────────────────────────── */
+.mac-window *,
+.mac-window *::before,
+.mac-window *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* ══════════════════════════════════════════════════════════
+   MAC WINDOW CHROME  (title bar kept identical to original)
+   ══════════════════════════════════════════════════════════ */
+
+.mac-window {
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  border: 2px solid #000;
+  box-shadow:
+          inset  1px  1px 0 #fff,
+          inset  2px  2px 0 #ddd,
+          inset -1px -1px 0 #555,
+          inset -2px -2px 0 #888;
+  background: #ccc;
+  overflow: hidden;
+}
+
+/* ── Title bar ────────────────────────────────────────────── */
+/*
+  All sizing uses dvh so the bar stays a thin decoration at any
+  browser zoom level. dvh is viewport-relative and does NOT scale
+  with zoom, unlike px/rem.
+  --tb-h: bar height  (~4.5dvh ≈ 38px on a 850dvh screen)
+*/
+:root {
+  --tb-h: 4.5dvh;
+}
+
+.title-bar {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  height: var(--tb-h);
+  background: repeating-linear-gradient(
+          to bottom,
+          #777 0px, #777 1px,
+          #999 1px, #999 2px,
+          #ccc 2px, #ccc 4px
+  );
+  background-position: 0 5px;
+  border-bottom: 2px solid #000;
+  box-shadow:
+          inset 0  1px 0 #fff,
+          inset 0 -1px 0 #aaa;
+}
+
+.tb-gap          { flex-shrink: 0; height: 100%; background: #ccc; }
+.tb-gap-left     { width: 1vw; }
+.tb-gap-right    { display: flex; align-items: center; gap: 0.4vw; padding: 0 0.8vw; }
+
+.tb-title-wrap {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  height: 100%;
+}
+
+.tb-title {
+  display: inline-flex;
+  align-items: center;
+  align-self: stretch;
+  padding: 0 1.2vw;
+  background: #efefef;
+  font-family: 'ChicagoKare', 'Chicago', monospace;
+  /* font scales with bar height, not with zoom */
+  font-size: calc(var(--tb-h) * 0.52);
+  font-weight: normal;
+  color: #000;
+  -webkit-font-smoothing: none;
+  white-space: nowrap;
+  user-select: none;
+  pointer-events: none;
+  border: 1px solid #888;
+  box-shadow:
+          inset  1px  1px 0 #fff,
+          inset -1px -1px 0 #aaa;
+}
+
+.tb-btn {
+  box-sizing: border-box;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  /* buttons scale with bar height */
+  width:  calc(var(--tb-h) * 0.58);
+  height: calc(var(--tb-h) * 0.58);
+  padding: 0; margin: 0;
+  background: #ccc;
+  border: 1px solid #000;
+  cursor: default;
+  outline: none;
+  pointer-events: none;
+  box-shadow:
+          inset  1px  1px 0 #fff,
+          inset -1px -1px 0 #555;
+}
+
+.zoom-inner {
+  display: block;
+  position: absolute;
+  top: 15%; left: 15%;
+  width: 45%; height: 45%;
+  background: #ccc;
+  border: 1px solid #000;
+  box-shadow:
+          inset  1px  1px 0 #fff,
+          inset -1px -1px 0 #777;
+}
+
+.collapse-bar {
+  display: block;
+  width: 60%; height: 15%;
+  background: #000;
+  box-shadow: 0 -1px 0 #fff, 0 1px 0 #555;
+}
+
+/* ── Body frame ───────────────────────────────────────────── */
+.body-frame {
+  flex: 1;
+  min-height: 0;
+  padding: 3px;
+  background: #ccc;
+  box-shadow:
+          inset  1px  1px 0 #ddd,
+          inset -1px -1px 0 #888;
+}
+
+/* ══════════════════════════════════════════════════════════
+   GAME BG  – checkered pattern + no overflow
+   ══════════════════════════════════════════════════════════ */
+
+.game-bg {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+
+  /* Classic HyperCard checkerboard */
+  background-color: #888;
+  background-image:
+          repeating-conic-gradient(#aaa 0% 25%, #666 0% 50%);
+  background-size: 12px 12px;
+}
+
+/* ══════════════════════════════════════════════════════════
+   GAME GRID  – 4 named areas, portrait default
+   ══════════════════════════════════════════════════════════ */
+
+.game-grid {
+  display: grid;
+  width: 100%;
+  height: 100%;
+
+  /* ── PORTRAIT (default / mobile) ──
+     Row 1: bubble
+     Row 2: canvas  (biggest slice)
+     Row 3: draw + positions (2 cols)
+  */
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: auto 1fr auto;
+  grid-template-areas:
+    "bubble    bubble   "
+    "canvas    canvas   "
+    "draw      positions";
+
+  padding: 2vh 3vw 0 3vw;
+  gap: 1.5vw;
+}
+
+/* ── LANDSCAPE ─────────────────────────────────────────── */
+/* (grid-template-areas, columns, padding and area overrides
+    are all defined together in the Grid areas block below) */
+
+/* ── Grid areas ─────────────────────────────────────────── */
+.area-bubble    { grid-area: bubble;    display: flex; align-items: flex-end; }
+.area-canvas    { grid-area: canvas;    display: flex; justify-content: center; align-items: center; }
+.area-draw      { grid-area: draw;      display: flex; align-items: center; justify-content: center; }
+.area-positions {
+  grid-area: positions;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding-bottom: 0;
+  margin-bottom: -2px;
+}
+
+@media (orientation: landscape) {
+  .game-grid {
+    grid-template-columns: 55% 45%;
+    grid-template-rows: auto 1fr auto;
+    grid-template-areas:
+      "bubble     draw     "
+      "canvas     draw     "
+      "canvas     positions";
+    gap: 1vh 2vw;
+    padding: 2vh 2.5vw 0 2.5vw;
+  }
+  .area-bubble    { align-items: center; padding-left: 10%; }
+  .area-draw      { align-items: flex-end; justify-content: center; }
+  .area-positions { align-items: flex-end; justify-content: flex-end; padding-bottom: 0; margin-bottom: -2px; }
+  .speech-bubble  { width: 100%; margin-left: 0; }
+}
+
+/* ══════════════════════════════════════════════════════════
+   1. SPEECH BUBBLE  – 100% CSS pixel-art border
+   ══════════════════════════════════════════════════════════ */
+
+/*
+  Strategy for a connected tail:
+  - The bubble body has its left border drawn via box-shadow (not border),
+    so we can place ::before flush against the left side.
+  - ::before sits OUTSIDE the box, draws the staircase outline in black,
+    and then paints white "fill" pixels over the outline rows that touch
+    the box face — erasing the left border segment there so the tail
+    appears fused into the body.
+  - overflow: visible is kept (no clip) so the tail renders.
+*/
+
+.area-bubble {
+  /* left padding = room for the 44px tail + a small buffer */
+  padding-left: 8%;
+}
+
+.speech-bubble {
+  position: relative;
+  display: block;
+  width: 100%;          /* fills the area after padding-left */
+  margin-left: 0;
+
+  background: #fff;
+  padding: clamp(22px, 4.5dvh, 36px) clamp(20px, 5vw, 40px);
+
+  /* Pixel-stepped border (no actual `border` property — all via box-shadow
+     so ::before can cover segments of it cleanly) */
+  box-shadow:
+    /* ── outline (4-px thick, bevel corners) ── */
+          0px   -4px 0px 0px #000,   /* top */
+          0px    4px 0px 0px #000,   /* bottom */
+          -4px   0px 0px 0px #000,   /* left  */
+          4px   0px 0px 0px #000,   /* right */
+          -2px  -2px 0px 0px #000,   /* TL bevel */
+          2px  -2px 0px 0px #000,   /* TR bevel */
+          -2px   2px 0px 0px #000,   /* BL bevel */
+          2px   2px 0px 0px #000,   /* BR bevel */
+            /* ── retro drop shadow ── */
+          6px   6px 0px 0px #000;
+}
+
+/* ── Pixel tail pointing LEFT, fused into the body ───────── */
+/*
+  The pseudo sits at left: 0, vertically centred.
+  Each box-shadow offset is in multiples of 4px (1 "pixel" = 4px).
+
+  Column layout (x=0 is the pseudo's own 4×4px block, negative = further left):
+    x=0   : body left edge — we paint white here to erase the border
+    x=-4  : step 1 (widest part of tail)
+    x=-8  : step 2
+    x=-12 : tip
+
+  Rows (y=0 is centre):
+    Tail is 10 "pixels" tall total (5 above + 5 below centre).
+    Black outline wraps outside, white fill inside.
+*/
+
+.speech-bubble::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 28%;
+  transform: translateY(-50%);
+  width:  4px;
+  height: 4px;
+  background: transparent;
+  pointer-events: none;
+  z-index: 1;
+
+  box-shadow:
+    /* ══ Borra el borde izquierdo del globo donde nace el pico ══ */
+          -4px  -8px 0 0 #fff,
+          -4px  -4px 0 0 #fff,
+          -4px   0px 0 0 #fff,
+          -4px   4px 0 0 #fff,
+          -4px   8px 0 0 #fff,
+
+            /* ══ Tramo 1 (base ancha: x = -8, -12) ══ */
+          -8px  -12px 0 0 #000, -12px -12px 0 0 #000,
+          -8px   12px 0 0 #000, -12px  12px 0 0 #000,
+          -8px   -8px 0 0 #fff, -12px  -8px 0 0 #fff,
+          -8px   -4px 0 0 #fff, -12px  -4px 0 0 #fff,
+          -8px    0px 0 0 #fff, -12px   0px 0 0 #fff,
+          -8px    4px 0 0 #fff, -12px   4px 0 0 #fff,
+          -8px    8px 0 0 #fff, -12px   8px 0 0 #fff,
+
+            /* ══ Tramo 2 (medio: x = -16, -20, -24) ══ */
+          -16px  -8px 0 0 #000, -20px  -8px 0 0 #000, -24px  -8px 0 0 #000,
+          -16px   8px 0 0 #000, -20px   8px 0 0 #000, -24px   8px 0 0 #000,
+          -16px  -4px 0 0 #fff, -20px  -4px 0 0 #fff, -24px  -4px 0 0 #fff,
+          -16px   0px 0 0 #fff, -20px   0px 0 0 #fff, -24px   0px 0 0 #fff,
+          -16px   4px 0 0 #fff, -20px   4px 0 0 #fff, -24px   4px 0 0 #fff,
+
+            /* ══ Tramo 3 (punta estrecha: x = -28, -32, -36) ══ */
+          -28px  -4px 0 0 #000, -32px  -4px 0 0 #000, -36px  -4px 0 0 #000,
+          -28px   4px 0 0 #000, -32px   4px 0 0 #000, -36px   4px 0 0 #000,
+          -28px   0px 0 0 #fff, -32px   0px 0 0 #fff, -36px   0px 0 0 #fff,
+
+            /* ══ Vértice final (x = -40, -44) ══ */
+          -40px   0px 0 0 #000, -44px   0px 0 0 #000;
+}
+
+.bubble-text {
+  font-family: 'ChicagoKare', 'Chicago', monospace;
+  /* rem tracks browser zoom; vw tracks viewport width.
+     We take whichever is smaller so it neither overflows
+     a narrow screen nor becomes huge on a zoomed-out wide display. */
+  font-size: min(1.6rem, 4.5vw);
+  font-weight: bold;
+  color: #000;
+  -webkit-font-smoothing: none;
+  line-height: 1.4;
+  text-align: center;
+  user-select: none;
+}
+
+/* Landscape: more horizontal room, less vertical — keep rem as the ceiling */
+@media (orientation: landscape) {
+  .bubble-text {
+    font-size: min(1.4rem, 2.5vw);
+  }
+}
+
+/* ══════════════════════════════════════════════════════════
+   2. CANVAS WRAPPER + anchored icons
+   ══════════════════════════════════════════════════════════ */
+
+.canvas-wrapper {
+  position: relative;
+  /* Perfect square, sizing formula from spec */
+  width: min(68vw, 44dvh);
+  aspect-ratio: 1 / 1;
+  flex-shrink: 0;
+}
+
+@media (orientation: landscape) {
+  .canvas-wrapper {
+    width: min(42vw, 54dvh);
+  }
+}
+
+.drawing-square {
+  width: 100%;
+  height: 100%;
+  background: #fff;
+  border: 3px solid #000;
+  box-shadow:
+          inset  2px  2px 0 #555,
+          inset -2px -2px 0 #ddd;
+}
+
+/* ── All icons use % positioning so they scale with the square ── */
+.icon {
+  position: absolute;
+  image-rendering: pixelated;
+}
+
+/* Avatar placeholder – top-left corner, biting the border */
+.avatar-placeholder {
+  position: absolute;
+  width: 17%;
+  aspect-ratio: 1 / 1;
+  top: -6%;
+  left: -6%;
+  background: #fff;
+  border: 3px solid #000;
+  z-index: 2;
+}
+
+/* Navigation arrows – now handled by .arrow-btn / .arrow-btn-left / .arrow-btn-right
+   (see INTERACCIONES section at the bottom of this file) */
+
+/* Vote group – bottom-left column, overlapping left border */
+.vote-group {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  width: 19%;
+  left: -9%;
+  bottom: -8%;
+  z-index: 2;
+}
+
+.icon-vote {
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+  display: block;
+}
+
+.vote-count {
+  font-family: 'ChicagoKare', 'Chicago', monospace;
+  font-size: min(2.4dvh, 3vw);
+  font-weight: bold;
+  color: #fff;
+  background: #000;
+  padding: 0.5dvh 0.6vw;
+  line-height: 1.2;
+  user-select: none;
+  display: block;
+  text-align: center;
+  width: 82%;
+  margin: -2px 0;
+}
+
+/* Author label – sitting ON the bottom border line */
+.author-label {
+  position: absolute;
+  bottom: -1.6dvh;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #000;
+  color: #fff;
+  font-family: 'ChicagoKare', 'Chicago', monospace;
+  font-size: min(2.7dvh, 4.2vw);
+  white-space: nowrap;
+  padding: 0.6dvh 2.1vw;
+  z-index: 2;
+  user-select: none;
+}
+
+/* Comment icon – bottom-right, biting the corner
+   Posicionamiento en .comment-btn (sección INTERACCIONES) */
+
+/* ══════════════════════════════════════════════════════════
+   3 & 4. ACTION GIF BUTTONS  (draw mine + positions)
+   ══════════════════════════════════════════════════════════ */
+
+/* Tamaños de cada botón – el <img> interno usa width:100% */
+.btn-drawmine {
+  width: min(54vw, 28dvh);
+}
+
+.btn-positions {
+  width: min(40vw, 22dvh);
+}
+
+@media (orientation: landscape) {
+  .btn-drawmine {
+    width: min(32vw, 34dvh);
+  }
+  .btn-positions {
+    width: min(26vw, 26dvh);
+  }
+  .vote-count {
+    font-size: min(2dvh, 2vw);
+  }
+}
+
+/* ══════════════════════════════════════════════════════════
+   INTERACCIONES – estética 1-bit / HyperCard
+   ══════════════════════════════════════════════════════════ */
+
+/* ── Flechas de navegación ───────────────────────────────── */
+
+/*
+  Cada flecha es un <button> sin decoración que contiene el <img>.
+  Hereda el posicionamiento absoluto que antes tenía .icon-arrow.
+*/
+.arrow-btn {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  outline: none;
+  z-index: 2;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 11%;
+}
+
+/* .arrow-btn-inner vive dentro de .right-nav-anchor (estado A),
+   comparte base pero no se posiciona él mismo */
+.arrow-btn-inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  outline: none;
+  width: 100%;
+}
+
+.arrow-btn-left  { left:  -14%; }
+.arrow-btn-right { right: -14%; }
+
+/* Imagen dentro de cualquier flecha */
+.arrow-btn img,
+.arrow-btn-inner img {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+  transition: none;
+}
+
+/* Efecto 1-bit: solo desplazamiento seco lateral, sin inversión de color */
+.arrow-btn-left:active img,
+.arrow-btn-left.is-pressed img {
+  transform: translateX(-6px);
+  transition: none;
+}
+
+.arrow-btn-right:active img,
+.arrow-btn-right.is-pressed img {
+  transform: translateX(6px);
+  transition: none;
+}
+
+.arrow-btn-inner:active img,
+.arrow-btn-inner.is-pressed img {
+  transform: translateX(6px);
+  transition: none;
+}
+
+/* ── Anchor que agrupa rightArrow + seedrawings (estado A) ── */
+.right-nav-anchor {
+  position: absolute;
+  right: -14%;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 11%;
+  z-index: 2;
+}
+
+/* seedrawings.gif anclado relativo al anchor */
+.seedrawings-label {
+  position: absolute;
+  top: 115%;
+  right: -15%;
+  width: 230%;
+  pointer-events: none;
+  user-select: none;
+  image-rendering: pixelated;
+  /* NO transform: rotate() — el asset ya viene orientado */
+}
+
+/* ── Botones de voto ─────────────────────────────────────── */
+
+.vote-btn {
+  display: block;
+  width: 100%;
+  background: transparent;
+  border: none;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  outline: none;
+  /* sin tap-highlight en móvil */
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* El <img> ya tiene sus estilos en .icon-vote */
+.vote-btn .icon-vote {
+  transition: none;
+}
+
+/* Ligero press físico 1-bit al hacer clic */
+.vote-btn:active .icon-vote {
+  transform: translate(1px, 1px);
+  transition: none;
+}
+
+/* ── Botones de acción: DRAW MINE!, POSITIONS y COMMENT ─────
+   Reseteo unificado — el posicionamiento (width, position,
+   bottom, right, etc.) se declara en cada clase específica.
+   ─────────────────────────────────────────────────────────── */
+
+.action-btn {
+  background: transparent;
+  border: none;
+  padding: 0;
+  margin: 0;
+  display: block;
+  line-height: 0;          /* elimina espacio fantasma bajo la img */
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: none;
+}
+
+/* La imagen llena el 100% del tamaño que le imponga el botón padre */
+.action-btn img {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+  transition: none;
+}
+
+/*
+  Efecto selección invertida HyperCard (1-bit):
+  blanco ↔ negro al instante, + desplazamiento físico de 1px.
+*/
+.action-btn:active img {
+  filter: invert(1);
+  transform: translate(1px, 1px);
+  transition: none;
+}
+
+/* Focus accesible (teclado / gamepad) */
+.action-btn:focus-visible img {
+  outline: 3px solid #000;
+  outline-offset: 2px;
+}
+
+/* ── Comment button – posicionamiento absoluto en canvas-wrapper ── */
+.comment-btn {
+  position: absolute;
+  width: 28%;
+  bottom: -5%;
+  right: -9%;
+  z-index: 2;
+}
+
+/* Focus accesible */
+.arrow-btn:focus-visible img,
+.arrow-btn-inner:focus-visible img {
+  outline: 3px solid #000;
+  outline-offset: 2px;
+}
+
+.vote-btn:focus-visible .icon-vote {
+  outline: 3px solid #000;
+  outline-offset: 2px;
+}
+
+/* ══════════════════════════════════════════════════════════
+   CARRUSEL
+   ══════════════════════════════════════════════════════════ */
+
+/* .drawing-square queda limpio — sin flex ni hijos visuales */
+
+/* .seedrawings-label y .right-nav-anchor están en INTERACCIONES */
+
+/* ══════════════════════════════════════════════════════════
+   TRANSICIÓN ZOOMRECT  (Mac OS System 6 / HyperCard)
+   ══════════════════════════════════════════════════════════ */
+
+.mac-zoom-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none; /* nunca bloquea clics rápidos */
+
+  /* Borde ajedrezado negro/blanco clásico de Mac OS */
+  border: 12px solid transparent;
+  border-image: repeating-conic-gradient(#000 0% 25%, #fff 0% 50%) 12 / 12px;
+  background: transparent;
+
+  animation: macZoomRect 700ms steps(4, end) forwards;
+}
+
+@keyframes macZoomRect {
+  /* Acto 1: rectángulo hueco expandiéndose desde el centro */
+  0% {
+    transform: scale(0.15);
+    opacity: 1;
+    backdrop-filter: none;
+  }
+  30% {
+    transform: scale(0.55);
+    opacity: 1;
+    backdrop-filter: none;
+  }
+  60% {
+    transform: scale(1);
+    opacity: 1;
+    backdrop-filter: none;
+  }
+  /* Acto 2: destello de inversión 1-bit mientras llega el nuevo dibujo */
+  75% {
+    transform: scale(1);
+    border-image: none;
+    border-color: transparent;
+    backdrop-filter: invert(1) contrast(1.2);
+  }
+  /* Acto 3: desaparece limpiamente */
+  100% {
+    transform: scale(1);
+    opacity: 0;
+    backdrop-filter: none;
+  }
+}
